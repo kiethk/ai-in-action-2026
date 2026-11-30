@@ -33,6 +33,8 @@ export function TeamShowcase({
   const [members, setMembers] = useState<MemberSummary[]>([]);
   const [activeRole, setActiveRole] = useState<RoleFilter>("All");
   const [loading, setLoading] = useState(true);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     const api = client ?? createTeamClient();
@@ -43,7 +45,7 @@ export function TeamShowcase({
         const teamData = await api.getTeamOverview();
         if (active) setTeam(teamData);
       } catch {
-        // Error banner and retry UI implemented in #7
+        // Overview falls back gracefully to static team copy if API is offline
       }
     }
 
@@ -51,19 +53,24 @@ export function TeamShowcase({
     return () => {
       active = false;
     };
-  }, [client]);
+  }, [client, reloadKey]);
 
   useEffect(() => {
     const api = client ?? createTeamClient();
     let active = true;
     setLoading(true);
+    setErrorMsg(null);
 
     async function loadMembers() {
       try {
         const memberList = await api.listMembers(activeRole);
         if (active) setMembers(memberList);
       } catch {
-        // Error banner and retry UI implemented in #7
+        if (active) {
+          setErrorMsg(
+            "Không thể tải danh sách thành viên từ máy chủ. Vui lòng thử lại."
+          );
+        }
       } finally {
         if (active) setLoading(false);
       }
@@ -73,10 +80,10 @@ export function TeamShowcase({
     return () => {
       active = false;
     };
-  }, [client, activeRole]);
+  }, [client, activeRole, reloadKey]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 via-white to-slate-50">
+    <div className="min-h-screen overflow-x-hidden bg-gradient-to-b from-slate-50 via-white to-slate-50">
       <header className="border-b border-slate-200/80 bg-white/80 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
           <span className="text-base font-bold tracking-tight text-slate-900">
@@ -93,15 +100,15 @@ export function TeamShowcase({
         </div>
       </header>
 
-      <section className="mx-auto max-w-6xl px-4 pb-12 pt-14 sm:pt-20">
-        <div className="rounded-3xl bg-slate-900 px-6 py-12 text-white shadow-xl sm:px-12 sm:py-16">
+      <section className="mx-auto max-w-6xl px-4 pb-12 pt-10 sm:pt-20">
+        <div className="rounded-3xl bg-slate-900 px-6 py-10 text-white shadow-xl sm:px-12 sm:py-16">
           <span className="inline-flex items-center rounded-full bg-blue-500/20 px-3 py-1 text-xs font-semibold text-blue-200 ring-1 ring-inset ring-blue-400/30">
             Đội ngũ sản phẩm • PM · BA · FE · BE
           </span>
           <h1 className="mt-4 text-3xl font-bold tracking-tight sm:text-5xl">
             {team?.name ?? "AI in Action 2026 Team"}
           </h1>
-          <p className="mt-4 max-w-2xl text-lg font-medium text-blue-100">
+          <p className="mt-4 max-w-2xl text-base font-medium text-blue-100 sm:text-lg">
             {team?.slogan ??
               "Xây dựng sản phẩm số chuẩn mực từ phân tích nghiệp vụ đến vận hành thực tế"}
           </p>
@@ -112,13 +119,13 @@ export function TeamShowcase({
           <div className="mt-8 flex flex-wrap gap-3">
             <a
               href="#members"
-              className="inline-flex items-center justify-center rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-500"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-500"
             >
               Khám phá đội ngũ
             </a>
             <a
               href="#contact"
-              className="inline-flex items-center justify-center rounded-xl bg-white/10 px-5 py-3 text-sm font-semibold text-white ring-1 ring-inset ring-white/25 transition hover:bg-white/20"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-white/10 px-5 py-3 text-sm font-semibold text-white ring-1 ring-inset ring-white/25 transition hover:bg-white/20"
             >
               Liên hệ hợp tác
             </a>
@@ -150,7 +157,7 @@ export function TeamShowcase({
                   type="button"
                   aria-pressed={selected}
                   onClick={() => setActiveRole(role)}
-                  className={`rounded-xl px-4 py-2 text-sm font-semibold transition ${
+                  className={`min-h-[40px] rounded-xl px-4 py-2 text-sm font-semibold transition ${
                     selected
                       ? "bg-slate-900 text-white shadow-sm"
                       : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-100"
@@ -163,9 +170,47 @@ export function TeamShowcase({
           </div>
         </div>
 
-        {loading && members.length === 0 ? (
-          <p className="text-sm text-slate-500">Đang tải danh sách thành viên...</p>
-        ) : (
+        {loading && (
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+            {[0, 1, 2, 3].map((idx) => (
+              <div
+                key={idx}
+                data-testid="member-skeleton"
+                className="animate-pulse rounded-2xl border border-slate-200 bg-white p-6"
+              >
+                <div className="flex items-center gap-4">
+                  <div className="h-16 w-16 rounded-full bg-slate-200" />
+                  <div className="flex-1 space-y-2">
+                    <div className="h-4 w-12 rounded bg-slate-200" />
+                    <div className="h-4 w-32 rounded bg-slate-200" />
+                  </div>
+                </div>
+                <div className="mt-4 h-12 rounded bg-slate-100" />
+                <div className="mt-6 h-10 rounded-xl bg-slate-200" />
+              </div>
+            ))}
+          </div>
+        )}
+
+        {!loading && errorMsg && (
+          <div
+            role="alert"
+            className="rounded-2xl border border-red-200 bg-red-50 p-6 text-center"
+          >
+            <p className="text-sm font-semibold text-red-900 sm:text-base">
+              {errorMsg}
+            </p>
+            <button
+              type="button"
+              onClick={() => setReloadKey((k) => k + 1)}
+              className="mt-4 inline-flex min-h-[40px] items-center justify-center rounded-xl bg-red-700 px-5 py-2 text-sm font-semibold text-white transition hover:bg-red-600"
+            >
+              Thử lại
+            </button>
+          </div>
+        )}
+
+        {!loading && !errorMsg && (
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
             {members.map((member) => (
               <article
@@ -179,7 +224,7 @@ export function TeamShowcase({
                       alt={member.name}
                       width={64}
                       height={64}
-                      className="h-16 w-16 rounded-full border border-slate-200 object-cover"
+                      className="h-16 w-16 shrink-0 rounded-full border border-slate-200 object-cover"
                     />
                     <div className="min-w-0">
                       <span
@@ -215,7 +260,7 @@ export function TeamShowcase({
                 <div className="mt-6 border-t border-slate-100 pt-4">
                   <Link
                     href={`/members/${encodeURIComponent(member.id)}`}
-                    className="inline-flex w-full items-center justify-center rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-slate-800"
+                    className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-slate-800"
                   >
                     Xem chi tiết
                   </Link>
@@ -238,7 +283,7 @@ export function TeamShowcase({
           </div>
           <a
             href={`mailto:${team?.contactEmail ?? "kiethk.dt.vn@gmail.com"}`}
-            className="inline-flex items-center rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-500"
+            className="inline-flex min-h-[44px] items-center rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-500"
           >
             {team?.contactEmail ?? "kiethk.dt.vn@gmail.com"}
           </a>
