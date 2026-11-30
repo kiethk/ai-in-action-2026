@@ -16,5 +16,6 @@ COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/packages/contracts ./packages/contracts
 COPY --from=builder /app/apps/api/dist ./apps/api/dist
 COPY --from=builder /app/apps/api/package.json ./apps/api/package.json
+COPY data/members.json ./data/members.json
 EXPOSE 8080
 CMD ["node", "apps/api/dist/index.js"]

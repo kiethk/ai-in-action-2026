@@ -1,15 +1,29 @@
 import http from "node:http";
-import type { TeamOverview, MemberDetail } from "@team/contracts";
+import { MemberRoleSchema } from "@team/contracts";
+import { createSeedStore, type TeamStore } from "./store.js";
 
-// STUB until #4: replace with real validated data/members.json store
-const STUB_TEAM: TeamOverview = {
-  name: "AI in Action 2026 Team",
-  slogan: "Contract-first stub",
-  description: "Stub team overview for Slice 0.",
-  contactEmail: "team@example.com"
-};
-
-const STUB_MEMBERS: MemberDetail[] = [];
+const EMPTY_FALLBACK_STORE = createSeedStore({
+  team: {
+    name: "AI in Action 2026 Team",
+    slogan: "Fallback overview",
+    description: "Fallback store when no seed is injected.",
+    contactEmail: "team@example.com"
+  },
+  members: [
+    {
+      id: "pm-01",
+      name: "Fallback PM",
+      role: "PM",
+      roleTitle: "Product Manager",
+      avatarUrl: "/avatars/pm-01.svg",
+      shortBio: "Fallback bio",
+      skills: ["SDLC"],
+      experience: "Fallback experience",
+      featuredProjects: [],
+      contacts: { email: "team@example.com", linkedin: "", github: "" }
+    }
+  ]
+});
 
 function sendJson(
   res: http.ServerResponse,
@@ -18,13 +32,25 @@ function sendJson(
 ): void {
   res.writeHead(status, {
     "Content-Type": "application/json; charset=utf-8",
-    "Access-Control-Allow-Origin": "*"
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "GET, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, Accept"
   });
   res.end(JSON.stringify(payload));
 }
 
-export function createServer(): http.Server {
+export function createServer(store: TeamStore = EMPTY_FALLBACK_STORE): http.Server {
   return http.createServer((req, res) => {
+    if (req.method === "OPTIONS") {
+      res.writeHead(204, {
+        "Access-Control-Allow-Origin": "*",
+        "Access-Control-Allow-Methods": "GET, OPTIONS",
+        "Access-Control-Allow-Headers": "Content-Type, Accept"
+      });
+      res.end();
+      return;
+    }
+
     const url = new URL(req.url ?? "/", "http://localhost");
 
     if (req.method === "GET" && url.pathname === "/healthz") {
@@ -33,18 +59,32 @@ export function createServer(): http.Server {
     }
 
     if (req.method === "GET" && url.pathname === "/v1/team") {
-      sendJson(res, 200, STUB_TEAM);
+      sendJson(res, 200, store.getTeamOverview());
       return;
     }
 
     if (req.method === "GET" && url.pathname === "/v1/members") {
-      sendJson(res, 200, { members: STUB_MEMBERS });
+      const roleParam = url.searchParams.get("role");
+      if (roleParam !== null && roleParam !== "" && roleParam !== "All") {
+        const parsedRole = MemberRoleSchema.safeParse(roleParam);
+        if (!parsedRole.success) {
+          sendJson(res, 400, {
+            error: "INVALID_ARGUMENT",
+            message: `Invalid role '${roleParam}'. Expected one of PM, BA, FE, BE.`
+          });
+          return;
+        }
+        sendJson(res, 200, { members: store.listMembers(parsedRole.data) });
+        return;
+      }
+
+      sendJson(res, 200, { members: store.listMembers() });
       return;
     }
 
     if (req.method === "GET" && url.pathname.startsWith("/v1/members/")) {
       const id = decodeURIComponent(url.pathname.slice("/v1/members/".length));
-      const found = STUB_MEMBERS.find((m) => m.id === id);
+      const found = store.getMemberById(id);
       if (!found) {
         sendJson(res, 404, {
           error: "NOT_FOUND",
