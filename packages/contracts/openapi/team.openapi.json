@@ -1,0 +1,60 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Team Website API",
+    "version": "1.0.0",
+    "description": "Typed REST contract for Team Overview and Member Profiles (PM, BA, FE, BE)."
+  },
+  "paths": {
+    "/healthz": {
+      "get": {
+        "summary": "Service health check",
+        "responses": {
+          "200": { "description": "Healthy" }
+        }
+      }
+    },
+    "/v1/team": {
+      "get": {
+        "summary": "Get team overview",
+        "responses": {
+          "200": { "description": "Team overview payload" }
+        }
+      }
+    },
+    "/v1/members": {
+      "get": {
+        "summary": "List team members with optional role filter",
+        "parameters": [
+          {
+            "name": "role",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "enum": ["PM", "BA", "FE", "BE"] }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Member summaries list" },
+          "400": { "description": "Invalid role filter" }
+        }
+      }
+    },
+    "/v1/members/{id}": {
+      "get": {
+        "summary": "Get full member profile by ID",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Member detail payload" },
+          "404": { "description": "Member not found" }
+        }
+      }
+    }
+  }
+}
