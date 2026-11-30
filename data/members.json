@@ -1,0 +1,121 @@
+{
+  "team": {
+    "name": "AI in Action 2026 Team",
+    "slogan": "Xây dựng sản phẩm số chuẩn mực từ phân tích nghiệp vụ đến vận hành thực tế",
+    "description": "Đội ngũ 4 thành viên chuyên trách PM, BA, FE, BE phối hợp theo quy trình SDLC hiện đại, tập trung vào trải nghiệm gọn gàng, tốc độ cao và hợp đồng dữ liệu chặt chẽ.",
+    "contactEmail": "kiethk.dt.vn@gmail.com"
+  },
+  "members": [
+    {
+      "id": "pm-01",
+      "name": "Huỳnh Khắc Kiệt",
+      "role": "PM",
+      "roleTitle": "Product / Project Manager",
+      "avatarUrl": "/avatars/pm-01.svg",
+      "shortBio": "Định hướng sản phẩm, chốt phạm vi MVP, ước lượng tiến độ và điều phối phối hợp giữa BA, FE, BE.",
+      "skills": [
+        "Product Strategy",
+        "Agile / Scrum",
+        "SDLC",
+        "Scope Management",
+        "Stakeholder Alignment"
+      ],
+      "experience": "Quản lý sản phẩm và điều phối dự án web theo mô hình Sprint ngắn hạn, ưu tiên luồng end-to-end hoạt động trước khi tối ưu.",
+      "featuredProjects": [
+        {
+          "name": "Website giới thiệu Team (AI in Action 2026)",
+          "role": "Product & Project Manager",
+          "summary": "Định nghĩa PRD/SRS, phân rã Delivery Slices theo chuẩn open-sdlc-skills và điều phối bảng tiến độ GitHub Project."
+        }
+      ],
+      "contacts": {
+        "email": "kiethk.dt.vn@gmail.com",
+        "linkedin": "https://linkedin.com/in/kiethk",
+        "github": "https://github.com/kiethk"
+      }
+    },
+    {
+      "id": "ba-01",
+      "name": "Trần Minh Anh (Placeholder)",
+      "role": "BA",
+      "roleTitle": "Business Analyst",
+      "avatarUrl": "/avatars/ba-01.svg",
+      "shortBio": "Phân tích nghiệp vụ, làm rõ yêu cầu với Stakeholder và chuẩn hóa bộ Acceptance Criteria kiểm thử được.",
+      "skills": [
+        "Requirements Analysis",
+        "User Stories & AC",
+        "BPMN / Wireframing",
+        "API Contract Review"
+      ],
+      "experience": "Dữ liệu mẫu tổng hợp (synthetic) cho vị trí Business Analyst trong giai đoạn MVP; sẽ cập nhật hồ sơ thành viên chính thức sau.",
+      "featuredProjects": [
+        {
+          "name": "Chuẩn hóa SRS & Hồ sơ năng lực Team",
+          "role": "Business Analyst",
+          "summary": "Thu thập bài toán người dùng, đặc tả luồng lọc vai trò và tiêu chí nghiệm thu cho từng màn hình MVP."
+        }
+      ],
+      "contacts": {
+        "email": "ba-placeholder@example.com",
+        "linkedin": "",
+        "github": ""
+      }
+    },
+    {
+      "id": "fe-01",
+      "name": "Nguyễn Khắc Thành",
+      "role": "FE",
+      "roleTitle": "Frontend Developer",
+      "avatarUrl": "/avatars/fe-01.svg",
+      "shortBio": "Xây dựng giao diện Next.js / React / Tailwind CSS sạch, responsive và đồng bộ chặt chẽ với kiểu dữ liệu từ API.",
+      "skills": [
+        "Next.js",
+        "React",
+        "TypeScript",
+        "Tailwind CSS",
+        "Zod / Vitest"
+      ],
+      "experience": "Phát triển giao diện web hiện đại tối ưu Desktop và Mobile, xử lý đầy đủ trạng thái loading, error recovery và kiểm thử component.",
+      "featuredProjects": [
+        {
+          "name": "Giao diện Portfolio & Hồ sơ Thành viên",
+          "role": "Frontend Developer",
+          "summary": "Thiết kế Hero/CTA, lưới 4 thành viên, bộ lọc theo vai trò và trang chi tiết /members/[id] kết nối generated TS client."
+        }
+      ],
+      "contacts": {
+        "email": "khacthanh010406@gmail.com",
+        "linkedin": "",
+        "github": ""
+      }
+    },
+    {
+      "id": "be-01",
+      "name": "Huỳnh Hữu Phúc",
+      "role": "BE",
+      "roleTitle": "Backend Developer",
+      "avatarUrl": "/avatars/be-01.svg",
+      "shortBio": "Thiết kế cấu trúc dữ liệu, hợp đồng Protobuf/gRPC-Gateway và cung cấp Backend API ổn định, an toàn kiểu.",
+      "skills": [
+        "Go",
+        "Protobuf / gRPC",
+        "REST / grpc-gateway",
+        "Docker",
+        "Unit & Contract Testing"
+      ],
+      "experience": "Xây dựng dịch vụ Go đóng gói Docker với startup validation, xử lý lỗi HTTP chuẩn và bộ kiểm thử table-driven.",
+      "featuredProjects": [
+        {
+          "name": "TeamService API & Seed Repository",
+          "role": "Backend Developer",
+          "summary": "Định nghĩa team.proto và triển khai API /v1/team, /v1/members phục vụ danh sách, bộ lọc vai trò và hồ sơ chi tiết."
+        }
+      ],
+      "contacts": {
+        "email": "huynhhuuphuc3326@gmail.com",
+        "linkedin": "",
+        "github": ""
+      }
+    }
+  ]
+}
