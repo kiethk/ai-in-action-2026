@@ -2,13 +2,20 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import type { MemberRole, MemberSummary, TeamOverview } from "@team/contracts";
+import type {
+  MemberRole,
+  MemberSummary,
+  RoleFilter,
+  TeamOverview
+} from "@team/contracts";
 import { createTeamClient } from "@/lib/api";
 
 export interface TeamShowcaseClient {
   getTeamOverview: () => Promise<TeamOverview>;
-  listMembers: () => Promise<MemberSummary[]>;
+  listMembers: (role?: RoleFilter) => Promise<MemberSummary[]>;
 }
+
+const ROLE_FILTERS: readonly RoleFilter[] = ["All", "PM", "BA", "FE", "BE"];
 
 const ROLE_BADGE_STYLES: Record<MemberRole, string> = {
   PM: "bg-blue-50 text-blue-700 ring-blue-600/20",
@@ -24,21 +31,37 @@ export function TeamShowcase({
 }) {
   const [team, setTeam] = useState<TeamOverview | null>(null);
   const [members, setMembers] = useState<MemberSummary[]>([]);
+  const [activeRole, setActiveRole] = useState<RoleFilter>("All");
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const api = client ?? createTeamClient();
     let active = true;
 
-    async function load() {
+    async function loadTeam() {
       try {
-        const [teamData, memberList] = await Promise.all([
-          api.getTeamOverview(),
-          api.listMembers()
-        ]);
-        if (!active) return;
-        setTeam(teamData);
-        setMembers(memberList);
+        const teamData = await api.getTeamOverview();
+        if (active) setTeam(teamData);
+      } catch {
+        // Error banner and retry UI implemented in #7
+      }
+    }
+
+    void loadTeam();
+    return () => {
+      active = false;
+    };
+  }, [client]);
+
+  useEffect(() => {
+    const api = client ?? createTeamClient();
+    let active = true;
+    setLoading(true);
+
+    async function loadMembers() {
+      try {
+        const memberList = await api.listMembers(activeRole);
+        if (active) setMembers(memberList);
       } catch {
         // Error banner and retry UI implemented in #7
       } finally {
@@ -46,11 +69,11 @@ export function TeamShowcase({
       }
     }
 
-    void load();
+    void loadMembers();
     return () => {
       active = false;
     };
-  }, [client]);
+  }, [client, activeRole]);
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-50 via-white to-slate-50">
@@ -104,13 +127,40 @@ export function TeamShowcase({
       </section>
 
       <section id="members" className="mx-auto max-w-6xl px-4 py-10">
-        <div className="mb-8 flex flex-col gap-2">
-          <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            Thành viên nòng cốt
-          </h2>
-          <p className="text-sm text-slate-600 sm:text-base">
-            Gặp gỡ 4 vai trò phối hợp xuyên suốt vòng đời phát triển sản phẩm.
-          </p>
+        <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="flex flex-col gap-2">
+            <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+              Thành viên nòng cốt
+            </h2>
+            <p className="text-sm text-slate-600 sm:text-base">
+              Gặp gỡ 4 vai trò phối hợp xuyên suốt vòng đời phát triển sản phẩm.
+            </p>
+          </div>
+
+          <div
+            role="group"
+            aria-label="Lọc theo vai trò"
+            className="flex flex-wrap gap-2"
+          >
+            {ROLE_FILTERS.map((role) => {
+              const selected = activeRole === role;
+              return (
+                <button
+                  key={role}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => setActiveRole(role)}
+                  className={`rounded-xl px-4 py-2 text-sm font-semibold transition ${
+                    selected
+                      ? "bg-slate-900 text-white shadow-sm"
+                      : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-100"
+                  }`}
+                >
+                  {role}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {loading && members.length === 0 ? (
