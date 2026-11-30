@@ -26,9 +26,12 @@ export class TeamApiClient {
   private readonly baseUrl: string;
   private readonly fetcher: typeof fetch;
 
-  constructor(baseUrl: string, fetcher: typeof fetch = globalThis.fetch) {
+  constructor(
+    baseUrl: string,
+    fetcher: typeof fetch = (input, init) => globalThis.fetch(input, init)
+  ) {
     this.baseUrl = baseUrl.replace(/\/+$/, "");
-    this.fetcher = fetcher;
+    this.fetcher = (input, init) => fetcher(input, init);
   }
 
   private async requestJson<T>(path: string, schema: z.ZodType<T>): Promise<T> {

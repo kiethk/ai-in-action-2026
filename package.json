@@ -11,11 +11,13 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "build": "npm run build --workspaces --if-present",
+    "test:e2e": "node e2e/run-e2e.mjs",
     "dev:api": "npm run dev --workspace=apps/api",
     "dev:web": "npm run dev --workspace=apps/web"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",
+    "playwright": "^1.65.1",
     "typescript": "^5.7.3",
     "vitest": "^3.0.5"
   }
